@@ -74,7 +74,8 @@ def runtime(monkeypatch):
             return launch
 
     class JITFunction:
-        def __init__(self, gluon=False):
+        def __init__(self, gluon=False, src=""):
+            self.src = src
             self.signature = inspect.signature(lambda X, N, BLOCK=256: None)
             self.arg_names = list(self.signature.parameters)
             self.gluon = gluon
@@ -114,9 +115,12 @@ def runtime(monkeypatch):
     return SimpleNamespace(JITFunction=JITFunction, launches=launches, state=state, builds=builds)
 
 
-@pytest.mark.parametrize("gluon", [False, True])
-def test_capture_launch_and_independent_binary(tmp_path, runtime, gluon):
-    kernel = runtime.JITFunction(gluon=gluon)
+@pytest.mark.parametrize(
+    ("gluon", "src", "frontend"),
+    [(False, "", "triton"), (True, "", "gluon"), (False, "buf = tlx.local_alloc((256,), tl.float16, 2)", "tlx")],
+)
+def test_capture_launch_and_independent_binary(tmp_path, runtime, gluon, src, frontend):
+    kernel = runtime.JITFunction(gluon=gluon, src=src)
     exporter = adapter.TritonAssembly(str(tmp_path / "kernel.py"), "kernel.s", "gfx950", export=True)
     tensor = object()
 
@@ -125,7 +129,7 @@ def test_capture_launch_and_independent_binary(tmp_path, runtime, gluon):
 
     exporter(kernel)[grid](tensor, N=513, num_warps=4)
     assert runtime.launches == [(kernel.compiled, (3, 1, 1), (tensor, 513, 256), 17)]
-    assert json.loads((tmp_path / "kernel.s.json").read_text())["frontend"] == ("gluon" if gluon else "triton")
+    assert json.loads((tmp_path / "kernel.s.json").read_text())["frontend"] == frontend
 
     loader = adapter.TritonAssembly(str(tmp_path / "kernel.py"), "kernel.s", "gfx950")
     runtime.state.stream = 23

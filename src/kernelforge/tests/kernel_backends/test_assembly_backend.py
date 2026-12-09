@@ -77,7 +77,7 @@ def test_amdgpu_directive_mention_does_not_reclassify_python_kernel(tmp_path):
 
 @pytest.mark.parametrize("defer_maps", [False, True])
 def test_assembly_prompt_loads_frontend_and_assembly_knowledge(tmp_path, defer_maps):
-    languages = ("assembly", "flydsl", "triton", "gluon", "hip")
+    languages = ("assembly", "flydsl", "triton", "gluon", "tlx", "hip")
     for language in languages:
         directory = tmp_path / "languages" / language
         directory.mkdir(parents=True)

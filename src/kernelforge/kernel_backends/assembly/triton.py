@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Advanced Micro Devices, Inc.
 # SPDX-License-Identifier: MIT
 
-"""Capture Triton/Gluon AMDGPU ISA and rebuild it through the original launcher."""
+"""Capture Triton/Gluon/TLX AMDGPU ISA and rebuild it through the original launcher."""
 
 from __future__ import annotations
 
@@ -115,7 +115,7 @@ class TritonAssembly:
 
         if not isinstance(kernel, JITFunction):
             raise AssemblyError(
-                "ASM capture requires a direct Triton/Gluon JITFunction; freeze autotune/heuristics first"
+                "ASM capture requires a direct Triton/Gluon/TLX JITFunction; freeze autotune/heuristics first"
             )
         if self._binding is None:
             self._binding = _BoundKernel(self, kernel)
@@ -130,7 +130,7 @@ class TritonAssembly:
         # Triton's compilation hash includes source, specialization, target and options,
         # but not tensor addresses or runtime grid dimensions.
         fingerprint = hashlib.sha256((triton.__version__ + ":" + compiled.hash).encode()).hexdigest()
-        frontend = "gluon" if compiled.src.fn.is_gluon() else "triton"
+        frontend = "gluon" if compiled.src.fn.is_gluon() else "tlx" if "tlx." in compiled.src.fn.src else "triton"
         identity = {
             "schema_version": 1,
             "frontend": frontend,

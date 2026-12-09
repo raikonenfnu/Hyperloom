@@ -49,7 +49,7 @@ class TestLanguagePairing:
 
     def test_triton_leads_with_triton_and_gains_gluon(self, config):
         root = Path(config.local_knowledge_dir)
-        assert resolve_language_dirs("triton", root) == ("triton", "gluon")
+        assert resolve_language_dirs("triton", root) == ("triton", "gluon", "tlx")
 
     @pytest.mark.parametrize("kernel_backend", ["gluon", "triton"])
     def test_both_prompts_carry_both_layers(self, config, kernel_backend):

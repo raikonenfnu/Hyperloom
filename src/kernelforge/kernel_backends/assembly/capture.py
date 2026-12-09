@@ -94,7 +94,7 @@ def bind_compile(source: str, assembly: str, target: str, *, export: bool) -> st
         replacement = f"_forge_assembly({ast.unparse(function)})"
     else:
         raise AssemblyError(
-            "automatic assembly capture requires one direct FlyDSL compile call or one Triton/Gluon kernel[grid](...) "
+            "automatic assembly capture requires one direct FlyDSL compile call or one Triton/Gluon/TLX kernel[grid](...) "
             "launch, or one compile_hip call; extract a single compiled specialization first"
         )
     if "_forge_assembly" in source:

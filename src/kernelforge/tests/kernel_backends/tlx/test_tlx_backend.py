@@ -84,3 +84,14 @@ class TestInferKernelBackend:
         path = tmp_path / "kernel.py"
         path.write_text("import triton\n\n@triton.jit\ndef k(x):\n    pass  # tlx is mentioned only here\n")
         assert infer_kernel_backend([path]) == "triton"
+
+
+def test_triton_and_assembly_carry_the_tlx_layer(config):
+    root = Path(config.local_knowledge_dir)
+    assert "tlx" in resolve_language_dirs("triton", root)
+    assert "tlx" in resolve_language_dirs("assembly", root)
+
+
+def test_triton_prompt_routes_to_the_tlx_reference_kernels(config):
+    prompt = build_single_kernel_backend_prompt(config, "triton")
+    assert "tlx_levers/reference_kernels.md" in prompt
