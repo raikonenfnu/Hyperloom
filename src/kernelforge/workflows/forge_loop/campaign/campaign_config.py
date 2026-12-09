@@ -348,14 +348,17 @@ def resolve_kernel_backend_override(kernel_backend: str) -> str:
     return name
 
 
+# The TLX module import, checked before the framework checks: a TLX kernel keeps the production kernel (aiter,
+# FlyDSL) as its guarded fallback, so those imports appear in TLX sources too, and only the TLX import says who
+# wrote the kernel under optimization.
+_TLX_MARKERS = ("language.extra.tlx", "language.extra import tlx")
+
 # Source-text markers in precedence order, each naming the backend whose sources carry them.
 _BACKEND_TEXT_MARKERS = (
     # Before Triton, and matching an import or a decorator rather than the word: Gluon IS Triton's low-level
     # dialect, so a Gluon file imports triton and routinely keeps a `@triton.jit` sibling kernel as its fallback
     # -- aiter's paged-MQA-logits ships exactly that shape, in a file under `aiter/ops/triton/`, so neither the
     # path nor the presence of Triton markers distinguishes the two.
-    # TLX kernels are `@triton.jit` kernels that also import the TLX module, so TLX must come before Triton.
-    ("tlx", ("language.extra.tlx", "language.extra import tlx")),
     ("gluon", ("triton.experimental.gluon", "@gluon.jit", "gluon.language")),
     ("triton", ("@triton.jit", "triton.language")),
     ("ck", ("composable_kernel", "ck::")),
@@ -374,6 +377,8 @@ def infer_kernel_backend(source_paths: list[Path]) -> str:
         suffix = path.suffix.lower()
         if suffix in {".s", ".asm"} and _AMDGPU_ASSEMBLY_RE.search(text):
             return "assembly"
+        if any(marker in text for marker in _TLX_MARKERS):
+            return "tlx"
         if "hipblaslt" in text or "hipblaslt" in path_text:
             return "hipblaslt"
         if "/aiter/" in path_text or "import aiter" in text:

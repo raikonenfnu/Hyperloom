@@ -74,6 +74,12 @@ class TestInferKernelBackend:
         path.write_text(source)
         assert infer_kernel_backend([path]) == "tlx"
 
+    @pytest.mark.parametrize("fallback", ["import aiter\n", "from aiter.ops.flydsl import moe_kernels\n"])
+    def test_a_tlx_kernel_with_a_production_fallback_infers_tlx(self, tmp_path, fallback):
+        path = tmp_path / "kernel.py"
+        path.write_text(fallback + _TLX_KERNEL)
+        assert infer_kernel_backend([path]) == "tlx"
+
     def test_a_plain_triton_kernel_still_infers_triton(self, tmp_path):
         path = tmp_path / "kernel.py"
         path.write_text("import triton\n\n@triton.jit\ndef k(x):\n    pass  # tlx is mentioned only here\n")
