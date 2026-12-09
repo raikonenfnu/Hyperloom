@@ -45,6 +45,7 @@ the kernel the loop is editing.
 | `flydsl` | MLIR-based DSL for matrix-fused multiply-accumulate (MFMA)-heavy compute: layouts, warp shapes |
 | `triton` | Triton JIT kernels: block sizes, warps, stages, autotuning |
 | `gluon` | Gluon, Triton's low-level dialect: explicit layouts, hand-authored software pipeline, register budget, MFMA intrinsics |
+| `tlx` | TLX, Triton with explicit LDS buffers, async copies, wait groups and warp-pipeline stages. The agent ports the tuned TLX ops reference kernels |
 | `aiter` | Pre-built AITER operators: dispatch, JIT integration, baselines |
 | `hip` | Raw HIP C++ and HipKittens: MFMA intrinsics, AGPR (accumulator general-purpose register) management, register pinning |
 | `hipblaslt` | Dense GEMM using hipBLASLt: TensileLite solutions, FP8, fused epilogues |

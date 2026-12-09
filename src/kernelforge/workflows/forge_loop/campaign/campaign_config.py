@@ -354,6 +354,8 @@ _BACKEND_TEXT_MARKERS = (
     # dialect, so a Gluon file imports triton and routinely keeps a `@triton.jit` sibling kernel as its fallback
     # -- aiter's paged-MQA-logits ships exactly that shape, in a file under `aiter/ops/triton/`, so neither the
     # path nor the presence of Triton markers distinguishes the two.
+    # TLX kernels are `@triton.jit` kernels that also import the TLX module, so TLX must come before Triton.
+    ("tlx", ("language.extra.tlx", "language.extra import tlx")),
     ("gluon", ("triton.experimental.gluon", "@gluon.jit", "gluon.language")),
     ("triton", ("@triton.jit", "triton.language")),
     ("ck", ("composable_kernel", "ck::")),

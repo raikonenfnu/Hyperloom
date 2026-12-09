@@ -878,7 +878,7 @@ def test_pending_campaign_head_accepts_only_its_own_lineage(tmp_path, monkeypatc
         validate_pending_campaign_head(str(workspace), "no-such-commit")
 
 
-@pytest.mark.parametrize("backend", ["aiter", "flydsl", "assembly", "gluon", "fusion", "ave"])
+@pytest.mark.parametrize("backend", ["aiter", "flydsl", "assembly", "gluon", "tlx", "fusion", "ave"])
 def test_a_fresh_campaign_refuses_a_backend_that_cannot_build_for_gfx1100(tmp_path, monkeypatch, backend):
     workspace, kernel, _helper, driver = _git_workspace(tmp_path)
     monkeypatch.setenv("GPU_TARGET", "gfx1100")

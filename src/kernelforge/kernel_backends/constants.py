@@ -14,6 +14,7 @@ KERNEL_BACKEND_PROMPT_MODULES = {
     "flydsl": "kernelforge.kernel_backends.flydsl.prompts",
     "triton": "kernelforge.kernel_backends.triton.prompts",
     "gluon": "kernelforge.kernel_backends.gluon.prompts",
+    "tlx": "kernelforge.kernel_backends.tlx.prompts",
     "aiter": "kernelforge.kernel_backends.aiter.prompts",
     "hip": "kernelforge.kernel_backends.hip.prompts",
     "hipblaslt": "kernelforge.kernel_backends.hipblaslt.prompts",
@@ -28,6 +29,7 @@ _BACKEND_LANGUAGE_DIRS: dict[str, tuple[str, ...]] = {
     "assembly": ("assembly", "flydsl", "triton", "gluon", "hip"),
     "triton": ("triton", "gluon"),
     "gluon": ("gluon", "triton"),
+    "tlx": ("tlx", "triton"),
 }
 
 
