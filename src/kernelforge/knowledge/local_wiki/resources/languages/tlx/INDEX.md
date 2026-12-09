@@ -21,13 +21,16 @@ This folder holds only what TLX adds. The Triton lowering, the ISA check and the
 `languages/triton/` and `hardware/`.
 
 ## Reading order
-1. `skills/optimize/tlx_levers/reference_kernels.md` — the tuned TLX kernels for your operator. Read this
-   first. A port of a reference kernel is the fastest route to the target.
-2. `skills/optimize/tlx_levers/forge_integration.md` — the toolchain probe, the change shape that a KEEP can
-   carry, and the version traps. Read it before your first edit.
-3. `API_docs/programming_model.md` — the TLX surface on AMD.
-4. `API_docs/amd_targets.md` — gfx950 facts that TLX kernels use, and the gfx1250 differences.
-5. `skills/optimize/tlx_levers/overview.md` — when TLX is the correct tool, and the step order.
+1. `skills/optimize/tlx_levers/reference_kernels.md` — the tuned TLX kernels for your operator, and the
+   operator card to read next. Read this first. A port of a reference kernel is the fastest route to the
+   target.
+2. `operators/<operator>/tlx.md` — the contract, config rule, port steps and pitfalls for one operator.
+3. `skills/optimize/tlx_levers/port_recipe.md` — the port steps for every operator, and the scored-path rule.
+4. `skills/optimize/tlx_levers/forge_integration.md` — the toolchain probe, the change shape that a KEEP can
+   carry, the compile-cost rule and the version traps. Read it before your first edit.
+5. `API_docs/programming_model.md` — the TLX surface on AMD.
+6. `API_docs/amd_targets.md` — gfx950 facts that TLX kernels use, and the gfx1250 differences.
+7. `skills/optimize/tlx_levers/overview.md` — when TLX is the correct tool, and the step order.
 
 ## Golden rules
 - Start from the reference kernel for the operator. Do not start from an empty file.
@@ -43,7 +46,8 @@ Paths are relative to this folder.
 
 | Task or symptom | Read in this order |
 |---|---|
-| Any operator with a reference kernel (GEMM, MoE, paged attention, router GEMM) | `skills/optimize/tlx_levers/reference_kernels.md` -> `skills/optimize/tlx_levers/forge_integration.md` |
+| Any operator with a reference kernel (GEMM, MoE, paged attention, router GEMM) | `skills/optimize/tlx_levers/reference_kernels.md` -> `operators/<operator>/tlx.md` -> `skills/optimize/tlx_levers/port_recipe.md` -> `skills/optimize/tlx_levers/forge_integration.md` |
+| Each correctness check takes tens of seconds | `skills/optimize/tlx_levers/forge_integration.md` (§ Measurement hygiene, compile cost) |
 | First edit inside a forge campaign | `skills/optimize/tlx_levers/forge_integration.md` |
 | Import fails, a name is missing, or the plugin does not load | `skills/optimize/tlx_levers/forge_integration.md` (§ Probe, § Version traps) |
 | LDS buffers, async copies, wait groups | `API_docs/programming_model.md` |
@@ -61,10 +65,12 @@ languages/tlx/
 ├── API_docs/
 │   ├── programming_model.md              # tlx module surface on AMD: buffers, async copy, waits, pipelines
 │   └── amd_targets.md                    # gfx950 facts for TLX kernels; gfx1250 differences
+├── operators/<operator>/tlx.md           # one card per operator: contract, configs, port steps, pitfalls
 └── skills/optimize/tlx_levers/
     ├── overview.md                       # when TLX is the correct tool; step order
-    ├── reference_kernels.md              # tuned TLX kernels by operator, and how to port them
-    └── forge_integration.md              # probe, change shape, version traps
+    ├── reference_kernels.md              # tuned TLX kernels by operator, and the card for each
+    ├── port_recipe.md                    # the port steps for every operator; the scored-path rule
+    └── forge_integration.md              # probe, change shape, compile cost, version traps
 ```
 
 ## Pinned sources

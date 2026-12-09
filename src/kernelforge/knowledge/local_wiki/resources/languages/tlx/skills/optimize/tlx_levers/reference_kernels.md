@@ -43,15 +43,30 @@ Paths are relative to `third_party/tlx/ops/kernels/`.
 
 The smallest complete pipeline example is `tutorials/amd_gemm_warp_pipeline.py`.
 
+## Operator cards
+Read the card for the operator before the first edit. The card gives the exact contract, the config rule,
+the operator-specific port steps and the pitfalls. Paths are relative to `../../../operators/`.
+
+| Operator | Card |
+|---|---|
+| MXFP4 MoE, A4W4 and A16W4 | `moe_mxfp4/tlx.md` |
+| BF16 MoE | `moe_bf16/tlx.md` |
+| Paged attention, prefill and decode, BF16 or FP8 KV | `paged_attention/tlx.md` |
+| FP8 GEMM with row and column scales (`gemm_a8w8`) | `gemm_fp8_rowwise/tlx.md` |
+| MX-scaled GEMM and grouped MXFP GEMM | `gemm_mxfp/tlx.md` |
+| BF16/FP16 dense and grouped GEMM | `gemm_bf16/tlx.md` |
+| MoE router GEMM | `router_gemm/tlx.md` |
+| Flash attention, dense, varlen and MXFP8 | `flash_attention/tlx.md` |
+| RMSNorm and fused norm epilogues | `norm_fused/tlx.md` |
+| Kimi Delta Attention | `linear_attention_kda/tlx.md` |
+
+No card covers these families yet: `collectives/`, `allreduce/`, `megakernel/`, `hstu_attn/`,
+`hstu_cross_attn/`, `mla_window_attn/`, `window_attn_varlen/`, `flex_attention/`, `swiglu_ffn/`, `bmm/` and
+the NVIDIA-only families. Read their module docstrings directly.
+
 ## Port a reference kernel
-1. Write down the task contract: shapes, dtypes, strides, cache layout, scale layout, routing format and
-   output layout. Compare it with the reference contract above. List each difference.
-2. Copy the `@triton.jit` kernels and the launcher into the tracked kernel file. Remove imports of
-   `triton.tlx.ops`. Copy the helpers that the kernel imports from other reference files.
-3. Adapt only the listed differences. Typical differences: KV page size, cache order, query length per
-   sequence, scale dtype, and the routing tensors that the incumbent passes.
-4. Check correctness against the incumbent at every task shape before you tune.
-5. Tune the reference config at the exact task shapes. The reference shape lists may not contain them.
+Follow `port_recipe.md` in this folder. It holds the steps that are the same for every operator, and the
+scored-path rule.
 
 ## Traps
 - A reference file can use a TLX name that the installed build does not have. Probe first. Replace the
