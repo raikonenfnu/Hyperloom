@@ -34,7 +34,10 @@ to a different limit, say so. That verdict is a useful iteration.
 4. CONSULT THE KNOWLEDGE INDEX (below) for the hardware, API and lever cards of THIS
    kernel. Do not rely on memory.
 5. WRITE a CORRECT version first. Make the smallest change that passes the
-   correctness suite.
+   correctness suite. Pin ONE config for each case while you port: no
+   `@triton.autotune` and no config sweep. A TLX compile costs seconds, and each
+   correctness run compiles every config. Sweep configs only after the port is
+   correct, and only for the cases where the reference config does not fit.
 6. Make ONE change per measurement. Use this order: tile and launch config, async
    copy to LDS, buffer count, warp-pipeline stages, scheduling barriers.
 7. Check correctness at EVERY step. A wrong wait count or a buffer index that is off

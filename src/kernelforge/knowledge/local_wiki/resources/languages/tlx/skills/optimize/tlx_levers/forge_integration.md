@@ -55,6 +55,12 @@ Then compile and run one small TLX kernel on the GPU. An import can pass while t
   on the host path inside the timed step. Allocate workspaces once.
 - Set `TRITON_ENABLE_LLIR_SCHED`, `TRITON_ENABLE_AMDGCN_AS` or `TRITON_PLUGIN_PATHS` in the kernel module
   if the candidate needs them. A value that you export only in your shell is not in the canonical run.
+- Compile cost. A TLX kernel compiles slower than a plain Triton kernel, and every edit to the kernel source
+  changes its cache key. Pin one config for each case while you port. Use the config that the reference
+  kernel picks for that shape (its `pick_config` or heuristic function). Add `@triton.autotune` or a sweep
+  only after the port is correct, and keep its config list short.
+- Do not set `TRITON_CACHE_DIR` in the kernel module. The forge harness reserves it, and Triton's default
+  cache already persists between iterations.
 - A high aggregate SNR does not prove correctness. A wrong wait count or a wrong scale byte order can fail
   one case only. Read the per-case results.
 
