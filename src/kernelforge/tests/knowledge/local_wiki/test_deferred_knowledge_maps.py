@@ -104,11 +104,10 @@ def test_the_kernel_backend_prompt_carries_the_choice() -> None:
 
     inlined = build_single_kernel_backend_prompt(Config(defer_knowledge_maps=False), "triton")
     deferred = build_single_kernel_backend_prompt(Config(), "triton")
-    # triton carries gluon and tlx, so the default already defers exactly those two maps.
-    assert inlined.count("Map not inlined") == 2
+    # triton carries gluon, so the default already defers exactly that one map.
+    assert inlined.count("Map not inlined") == 1
     assert "crosses into `languages/gluon`" in inlined
-    assert "crosses into `languages/tlx`" in inlined
-    assert deferred.count("Map not inlined") == 5
+    assert deferred.count("Map not inlined") == 4
     assert "crosses into" not in deferred
     assert len(deferred) < len(inlined)
 

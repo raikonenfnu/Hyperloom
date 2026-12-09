@@ -104,22 +104,12 @@ traps) BEFORE the first edit. If the remaining session budget cannot reach a run
 that would beat the incumbent, say so and stay in Triton — a naive Gluon rewrite
 loses to a tuned Triton kernel and nothing will be kept.
 
-## Escalating to TLX — when a tuned TLX kernel exists for this operator
-
-TLX is the second low-level path in the same toolchain. A TLX kernel is a
-`@triton.jit` kernel that also calls `triton.language.extra.tlx` for LDS
-buffers, async copies, wait groups and warp-pipeline stages. Read
-`languages/tlx/skills/optimize/tlx_levers/reference_kernels.md` first. If it
-lists a tuned kernel for this operator and arch, a port of that kernel usually
-reaches the target sooner than a new Gluon schedule. Read the operator card and
-`.../forge_integration.md` before the first edit.
-
 ## When to Stop
 - Gate met → STOP, report GREEN
 - Autotune converges (top 3 configs within 2%) → done tuning *in Triton*; if
   MFMA utilization is still low, that is the Gluon signal above, not a stop
 - PMC shows compute-bound with good MFMA utilization → AT HARDWARE LIMIT
-- If you need control Triton's knobs cannot reach → drop to Gluon or TLX (same
+- If you need control Triton's knobs cannot reach → drop to Gluon (same
   toolchain, see above); suggest CK or FlyDSL only when the case for leaving the
   Triton toolchain entirely is the real one
 

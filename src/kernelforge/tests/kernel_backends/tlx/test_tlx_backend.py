@@ -86,12 +86,13 @@ class TestInferKernelBackend:
         assert infer_kernel_backend([path]) == "triton"
 
 
-def test_triton_and_assembly_carry_the_tlx_layer(config):
+def test_assembly_carries_the_tlx_layer_and_triton_does_not(config):
+    """A Triton campaign is not steered to TLX: the Triton-vs-TLX comparison needs the two arms kept apart."""
     root = Path(config.local_knowledge_dir)
-    assert "tlx" in resolve_language_dirs("triton", root)
     assert "tlx" in resolve_language_dirs("assembly", root)
+    assert "tlx" not in resolve_language_dirs("triton", root)
 
 
-def test_triton_prompt_routes_to_the_tlx_reference_kernels(config):
+def test_triton_prompt_does_not_route_to_tlx(config):
     prompt = build_single_kernel_backend_prompt(config, "triton")
-    assert "tlx_levers/reference_kernels.md" in prompt
+    assert "languages/tlx" not in prompt

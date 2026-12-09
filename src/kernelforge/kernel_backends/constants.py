@@ -23,14 +23,11 @@ KERNEL_BACKEND_PROMPT_MODULES = {
 }
 KERNEL_BACKENDS = list(KERNEL_BACKEND_PROMPT_MODULES)
 
-# The low-level dialects that share Triton's compiler, JIT cache and ISA dump, so Triton work can escalate to them.
-_TRITON_LOW_LEVEL_DIRS = ("gluon", "tlx")
-
 # The languages/ subdirectories serving each backend, in reading order.
 _BACKEND_LANGUAGE_DIRS: dict[str, tuple[str, ...]] = {
     "flydsl": ("flydsl", "assembly"),
-    "assembly": ("assembly", "flydsl", "triton", *_TRITON_LOW_LEVEL_DIRS, "hip"),
-    "triton": ("triton", *_TRITON_LOW_LEVEL_DIRS),
+    "assembly": ("assembly", "flydsl", "triton", "gluon", "tlx", "hip"),
+    "triton": ("triton", "gluon"),
     "gluon": ("gluon", "triton"),
     "tlx": ("tlx", "triton"),
 }
