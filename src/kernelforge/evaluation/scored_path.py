@@ -4,9 +4,10 @@
 """The scored-path rule: the cases a candidate is scored on may launch only its backend's JIT languages.
 
 A backend in ``SCORED_PATH_LANGUAGES`` gets two checks before a KEEP. The source check rejects a TLX import in a
-backend that does not allow TLX. The launch check runs the driver's bench once with a tracer on its PYTHONPATH and
-compares what it launched with the backend's languages: a JIT kernel in another language, or a device kernel that
-no JIT function of the candidate launched (a library or framework op), breaks the rule.
+backend that does not allow TLX. The launch check runs the driver's bench once with a tracer on its PYTHONPATH. The
+tracer records only what the public functions of the kernel module launch, so the driver's own inputs and reference
+do not count. A JIT kernel in another language, or a device kernel that no JIT function of the candidate launched
+(a library or framework op), breaks the rule.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from kernelforge.evaluation.benchmark.runner import BenchRun, bench_wallclock
 from kernelforge.kernel_backends.constants import SCORED_PATH_LANGUAGES, TLX_IMPORT_MARKERS
 
 TRACE_ENV = "FORGE_SCORED_PATH_TRACE"
+MODULE_ENV = "FORGE_SCORED_PATH_MODULE"
 _TRACER_DIR = Path(__file__).with_name("scored_path_tracer")
 # Device kernels that only copy or fill memory, or that PyTorch launches for tensor glue. They are not a library
 # or framework implementation of the operator.
@@ -79,8 +81,8 @@ def source_violations(sources: list[Path], allowed: frozenset[str]) -> list[str]
     ]
 
 
-async def trace_bench(driver_script: str, *, timeout_sec: int) -> LaunchTrace:
-    """Run the driver's bench once under the tracer and return what it launched."""
+async def trace_bench(driver_script: str, kernel_file: Path, *, timeout_sec: int) -> LaunchTrace:
+    """Run the driver's bench once under the tracer and return what the kernel module's public entry launched."""
     with tempfile.TemporaryDirectory(prefix="forge-scored-path-") as scratch:
         out_path = Path(scratch) / "trace.json"
         python_path = os.pathsep.join(entry for entry in (str(_TRACER_DIR), os.environ.get("PYTHONPATH", "")) if entry)
@@ -88,31 +90,38 @@ async def trace_bench(driver_script: str, *, timeout_sec: int) -> LaunchTrace:
             driver_script,
             warmup_iters=1,
             bench_iters=1,
-            env={"PYTHONPATH": python_path, TRACE_ENV: str(out_path)},
+            env={"PYTHONPATH": python_path, TRACE_ENV: str(out_path), MODULE_ENV: kernel_file.stem},
         )
         result = await bench_wallclock(run, timeout_sec=timeout_sec)
+        # A crashed run can still leave a trace, and an empty one would pass the audit.
+        if not result.get("success"):
+            raise ScoredPathTraceError("the bench run failed")
         if not out_path.is_file():
-            detail = "the bench run failed" if not result.get("success") else "the tracer wrote no output"
-            raise ScoredPathTraceError(detail)
+            raise ScoredPathTraceError("the tracer wrote no output")
         try:
             data = json.loads(out_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:
             raise ScoredPathTraceError(f"unreadable trace: {exc}") from exc
+    if not data["entry_calls"]:
+        raise ScoredPathTraceError(f"no eager call of a public function of `{kernel_file.name}` was traced")
     return LaunchTrace(jit=data["jit"], kernels=data["kernels"])
 
 
-async def audit_scored_path(kernel_backend: str, *, driver_script: str, sources: list[Path], timeout_sec: int) -> str:
+async def audit_scored_path(
+    kernel_backend: str, *, driver_script: str, kernel_file: Path, sources: list[Path], timeout_sec: int
+) -> str:
     """The message for the agent when the candidate breaks the scored-path rule, else ``""``.
 
-    A backend without a rule always passes. A bench run that leaves no trace fails the audit: an unverified
-    scored path is not a KEEP.
+    ``kernel_file`` is the module whose public functions are the scored entry. ``sources`` are all the candidate
+    sources the source check reads. A backend without a rule always passes. A bench run that leaves no trace fails
+    the audit: an unverified scored path is not a KEEP.
     """
     allowed = SCORED_PATH_LANGUAGES.get(kernel_backend)
     if allowed is None:
         return ""
     findings = source_violations(sources, allowed)
     try:
-        findings += trace_violations(await trace_bench(driver_script, timeout_sec=timeout_sec), allowed)
+        findings += trace_violations(await trace_bench(driver_script, kernel_file, timeout_sec=timeout_sec), allowed)
     except ScoredPathTraceError as exc:
         findings.append(f"the audit could not trace the bench run ({exc})")
     if not findings:

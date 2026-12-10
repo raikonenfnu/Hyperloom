@@ -350,6 +350,7 @@ class AttemptVerdictMixin:
             violation = await audit_scored_path(
                 self.ic.kernel_backend,
                 driver_script=self.ic.driver_script,
+                kernel_file=Path(self.ic.kernel_file),
                 sources=[Path(self.ic.kernel_file), *(Path(path) for path in self.ic.source_files)],
                 timeout_sec=self.ic.bench_timeout_sec,
             )

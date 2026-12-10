@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 import textwrap
+from pathlib import Path
 
 import pytest
 
@@ -24,6 +25,7 @@ from kernelforge.kernel_backends.constants import SCORED_PATH_LANGUAGES
 
 TRITON = SCORED_PATH_LANGUAGES["triton"]
 TLX = SCORED_PATH_LANGUAGES["tlx"]
+KERNEL = Path("kernel.py")
 
 
 def _trace(jit, kernels=()):
@@ -77,14 +79,21 @@ class TestAudit:
             raise AssertionError("traced a backend without a rule")
 
         monkeypatch.setattr(scored_path, "trace_bench", unexpected)
-        assert asyncio.run(audit_scored_path("flydsl", driver_script="d.py", sources=[], timeout_sec=1)) == ""
+        assert (
+            asyncio.run(
+                audit_scored_path("flydsl", driver_script="d.py", kernel_file=KERNEL, sources=[], timeout_sec=1)
+            )
+            == ""
+        )
 
     def test_a_missing_trace_fails_the_audit(self, monkeypatch):
         async def no_trace(*_args, **_kwargs):
             raise ScoredPathTraceError("the bench run failed")
 
         monkeypatch.setattr(scored_path, "trace_bench", no_trace)
-        message = asyncio.run(audit_scored_path("tlx", driver_script="d.py", sources=[], timeout_sec=1))
+        message = asyncio.run(
+            audit_scored_path("tlx", driver_script="d.py", kernel_file=KERNEL, sources=[], timeout_sec=1)
+        )
         assert "could not trace the bench run (the bench run failed)" in message
 
     def test_a_violation_names_the_rule_and_the_kernel(self, monkeypatch):
@@ -92,7 +101,9 @@ class TestAudit:
             return _trace({}, ["ck_moe_stage1"])
 
         monkeypatch.setattr(scored_path, "trace_bench", library_trace)
-        message = asyncio.run(audit_scored_path("tlx", driver_script="d.py", sources=[], timeout_sec=1))
+        message = asyncio.run(
+            audit_scored_path("tlx", driver_script="d.py", kernel_file=KERNEL, sources=[], timeout_sec=1)
+        )
         assert message.startswith("Scored-path rule (tlx backend): the scored cases may launch only tlx and triton")
         assert "`ck_moe_stage1` is not a kernel that your source defines" in message
         assert "guarded fallback" in message
@@ -109,6 +120,7 @@ class JITFunction:
         torch._launched.append(self.fn.__name__)
 """
 
+# A profiler that sees only the launches inside its window, plus one library kernel that the entry also launches.
 _STUB_TORCH = """
 import types
 _launched = []
@@ -118,26 +130,38 @@ class _Event:
 class _Profile:
     def __init__(self, activities):
         pass
-    def start(self):
-        pass
-    def stop(self):
-        pass
+    def __enter__(self):
+        self.start = len(_launched)
+        return self
+    def __exit__(self, *exc):
+        self.names = _launched[self.start:] + ["Cijk_library_gemm"]
     def events(self):
-        return [_Event(name) for name in _launched + ["Cijk_library_gemm"]]
+        return [_Event(name) for name in self.names]
 profiler = types.SimpleNamespace(profile=_Profile, ProfilerActivity=types.SimpleNamespace(CUDA="cuda"))
 autograd = types.SimpleNamespace(DeviceType=types.SimpleNamespace(CUDA="device"))
+cuda = types.SimpleNamespace(is_current_stream_capturing=lambda: False, synchronize=lambda: None)
+"""
+
+_KERNEL = """
+from triton.runtime.jit import JITFunction
+def _moe(): pass
+def _helper(): pass
+def entry():
+    JITFunction(_moe, "x = tlx.local_alloc()").run()
+    JITFunction(_helper, "x = tl.load()").run()
 """
 
 _DRIVER = """
 from triton.runtime.jit import JITFunction
-def moe(): pass
-def helper(): pass
-JITFunction(moe, "x = tlx.local_alloc()").run()
-JITFunction(helper, "x = tl.load()").run()
+from cand import entry
+def _driver_reference(): pass
+JITFunction(_driver_reference, "x = tl.load()").run()
+entry()
+entry()
 """
 
 
-def test_the_tracer_records_jit_and_device_launches_and_keeps_the_next_sitecustomize(tmp_path):
+def test_the_tracer_records_only_the_entry_and_keeps_the_next_sitecustomize(tmp_path):
     stubs = tmp_path / "stubs"
     (stubs / "triton" / "runtime").mkdir(parents=True)
     for package in ("triton", "triton/runtime"):
@@ -146,6 +170,7 @@ def test_the_tracer_records_jit_and_device_launches_and_keeps_the_next_sitecusto
     (stubs / "torch.py").write_text(textwrap.dedent(_STUB_TORCH))
     marker = tmp_path / "next_sitecustomize_ran"
     (stubs / "sitecustomize.py").write_text(f"open({str(marker)!r}, 'w').close()\n")
+    (tmp_path / "cand.py").write_text(textwrap.dedent(_KERNEL))
     driver = tmp_path / "driver.py"
     driver.write_text(textwrap.dedent(_DRIVER))
     out = tmp_path / "trace.json"
@@ -153,11 +178,13 @@ def test_the_tracer_records_jit_and_device_launches_and_keeps_the_next_sitecusto
         **os.environ,
         "PYTHONPATH": os.pathsep.join([str(scored_path._TRACER_DIR), str(stubs)]),
         scored_path.TRACE_ENV: str(out),
+        scored_path.MODULE_ENV: "cand",
     }
 
-    subprocess.run([sys.executable, str(driver)], env=env, check=True)
+    subprocess.run([sys.executable, str(driver)], env=env, check=True, cwd=tmp_path)
 
     assert marker.exists()
     trace = json.loads(out.read_text())
-    assert trace["jit"] == {"moe": {"gluon": False, "tlx": True}, "helper": {"gluon": False, "tlx": False}}
-    assert trace["kernels"] == ["Cijk_library_gemm", "helper", "moe"]
+    assert trace["jit"] == {"_moe": {"gluon": False, "tlx": True}, "_helper": {"gluon": False, "tlx": False}}
+    assert trace["kernels"] == ["Cijk_library_gemm", "_helper", "_moe"]
+    assert trace["entry_calls"] == 2
