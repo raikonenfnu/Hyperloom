@@ -54,15 +54,16 @@ def mxfp4_dequant(packed: torch.Tensor, scales: torch.Tensor) -> torch.Tensor:
     return values * exp
 
 
-_WEIGHT_CACHE: dict = {}
+# One cached dequantization, with the packed tensor it came from. Holding that tensor keeps its memory from
+# being reused by another weight tensor while the entry is in use.
+_WEIGHT_CACHE: list = []
 
 
 def moe_mxfp4(x, topk_weights, topk_ids, w13, w13_scale, w2, w2_scale) -> torch.Tensor:
     """Return the BF16 ``[T, H]`` MoE output for BF16 ``x`` ``[T, K]`` and ``topk_ids`` / ``topk_weights`` ``[T, k]``."""
-    key = w13.data_ptr()
-    if key not in _WEIGHT_CACHE:
-        _WEIGHT_CACHE[key] = (mxfp4_dequant(w13, w13_scale), mxfp4_dequant(w2, w2_scale))
-    w13_f32, w2_f32 = _WEIGHT_CACHE[key]
+    if not _WEIGHT_CACHE or _WEIGHT_CACHE[0] is not w13:
+        _WEIGHT_CACHE[:] = [w13, mxfp4_dequant(w13, w13_scale), mxfp4_dequant(w2, w2_scale)]
+    _, w13_f32, w2_f32 = _WEIGHT_CACHE
     num_experts, inter = w13.shape[0], w13.shape[1] // 2
     xq = mxfp4_fake_quant(x)
     out = torch.zeros(x.shape[0], w2.shape[1], device=x.device)
