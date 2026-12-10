@@ -21,7 +21,7 @@ Port `moe_mxfp/gfx950.py` for A4W4 (MXFP4 activations and weights) and `moe_mxfp
 ## Reference kernels (fbtriton 7d363b28, `third_party/tlx/ops/kernels/`)
 | File | Arch | What it runs |
 |---|---|---|
-| `moe_mxfp/gfx950.py` `moe_mxfp4` | gfx950 | W4A4. Activations are quantized to MXFP4 before each GEMM. Both GEMMs use `tl.dot_scaled` on the CDNA4 scaled MFMA. Stage-1 fuses SiLU and the MXFP4 requantization of its output. |
+| `moe_mxfp/gfx950.py` `moe_mxfp4` | gfx950 | W4A4. The kernel quantizes the activations to MXFP4 before each GEMM. Both GEMMs use `tl.dot_scaled` on the CDNA4 scaled MFMA. Stage-1 fuses SiLU and the MXFP4 requantization of its output. |
 | `moe_mxfp/gfx950_a16w4.py` `moe_mxfp4_a16w4` | gfx950 | A16W4. `tl.dot_scaled` with a BF16 left operand upcasts the weight tile to BF16 and runs the BF16 MFMA. |
 | `moe_mxfp/gfx950_a16w4_decode.py` | gfx950 | The A16W4 decode engine: weights go straight to registers, with a 16-byte load per lane, permlane swaps and `v_cvt_scalef32_pk_bf16_fp4`. Same bits as the A16W4 GEMM. `moe_mxfp4_a16w4` selects it by token count. |
 | `moe_mxfp/gfx1250.py` | gfx1250 | A16W4 with TDM-pipelined grouped GEMMs. The weights stay packed in LDS and decode with `tlx.amd_scaled_upcast_fp4`. |
@@ -40,9 +40,12 @@ Port `moe_mxfp/gfx950.py` for A4W4 (MXFP4 activations and weights) and `moe_mxfp
 | Constraints | The reduction dim must be a multiple of 512. Rows must be a multiple of the engine's row block. |
 
 ## Configs and knobs
-- A4W4 `pick_config(num_valid, num_experts)` keys on rows per expert, `T * topk / E`:
-  `<= 16` → `BLOCK_M=32, WN=8`; `<= 64` → `BLOCK_M=128, QUAD`; `<= 160` → `BLOCK_M=64, SORTED`;
-  above → `BLOCK_M=96, SORTED, WPE=2`. The authors measured the cutoffs at H = I = 4096 on MI350X.
+- A4W4 `pick_config(num_valid, num_experts)` keys on rows per expert, `T * topk / E`. The authors measured
+  the cutoffs at H = I = 4096 on MI350X.
+  - `<= 16` rows → `BLOCK_M=32, WN=8`
+  - `<= 64` rows → `BLOCK_M=128, QUAD`
+  - `<= 160` rows → `BLOCK_M=64, SORTED`
+  - more rows → `BLOCK_M=96, SORTED, WPE=2`
 - A16W4 `pick_config(num_valid)` keys on routed-slot count: `BLOCK_M=16` up to 2048 slots, then 32, 64, 128.
 - Pass a config dict as `cfg` to pin an engine.
 
@@ -54,6 +57,11 @@ Port `moe_mxfp/gfx950.py` for A4W4 (MXFP4 activations and weights) and `moe_mxfp
    reference's block alignment. Port the alignment kernel too, or the scored path calls an incumbent.
 3. Match the rounding points. A16W4 rounds the stage-1 output to BF16 between the GEMMs. A4W4 requantizes it to
    MXFP4. Compare with the incumbent's rounding before you judge an SNR difference.
+
+## Forge examples
+The forge-loop examples `tlx-moe-mxfp4-prefill-forge-loop` and `tlx-moe-mxfp4-decode-forge-loop` are in `src/kernelforge/examples/`.
+Each one starts from a PyTorch v0 and asks for a port of the reference kernel in this card. Its driver
+makes synthetic inputs and compares the output with an independent reference.
 
 ## Pitfalls
 - A16W4 and A4W4 have different numerics. Do not compare an A16W4 port with an A4W4 incumbent as a correctness

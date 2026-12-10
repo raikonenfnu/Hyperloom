@@ -54,6 +54,11 @@ query_length 1 to 8, which covers MTP and speculative verification.
 3. Match the decode query length to the task. A speculative verify step has `query_length` greater than 1.
 4. Keep the two-phase decode structure. The reduce kernel is part of the scored path.
 
+## Forge examples
+The forge-loop examples `tlx-paged-attention-fp8-prefill-forge-loop` and `tlx-paged-attention-fp8-decode-forge-loop` are in `src/kernelforge/examples/`.
+Each one starts from a PyTorch v0 and asks for a port of the reference kernel in this card. Its driver
+makes synthetic inputs and compares the output with an independent reference.
+
 ## Pitfalls
 - FP8 on the packed 5-D cache is not covered on gfx950. Use the 4-D caches.
 - The TLX prefill kernel asserts head dim 64. Another head dim needs a different kernel.

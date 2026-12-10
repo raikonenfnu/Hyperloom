@@ -22,6 +22,9 @@ examples/
 ├── triton-softmax-forge-loop/         # tutorial task (Triton)
 ├── gluon-softmax-forge-loop/          # tutorial task (Gluon, Triton's low-level dialect)
 ├── tlx-gemm-forge-loop/               # tutorial task (TLX, Triton with explicit LDS buffers and pipelines)
+├── tlx-fp8-gemm-forge-loop/           # port task (TLX): FP8 GEMM with row and column scales
+├── tlx-paged-attention-fp8-*-forge-loop/  # port tasks (TLX): FP8-KV paged attention, prefill and decode
+├── tlx-moe-mxfp4-*-forge-loop/        # port tasks (TLX): MXFP4 A4W4 routed MoE, prefill and decode
 ├── flydsl-softmax-forge-loop/         # tutorial task (FlyDSL)
 ├── aiter-allreduce-forge-loop/        # production collective (AITER, any rank count, 2 metric groups)
 ├── triton_mixtral_dynamic_quant/      # production hot kernel (Triton FP8 quant)
@@ -46,6 +49,9 @@ file in the scratch workspace.
 | `triton-softmax-forge-loop/` | Triton | Complete driver contract: correctness, CUDA-graph benchmark and per-case timing. Eager ≈ graph because Triton's launch dispatch is light. |
 | `gluon-softmax-forge-loop/` | Gluon | The same contract on Triton's low-level dialect, where the tile layout is explicit source rather than a compiler choice. The baseline is a deliberate v0 (`size_per_thread=1`, no vectorization), so the headroom is on the layout itself rather than on a Triton knob — measured 1.56× on the wide case, with the narrow case at the launch floor. Needs a Gluon-capable Triton on CDNA; the script preflights it and reports the per-generation `gl.amd` surface. |
 | `tlx-gemm-forge-loop/` | TLX | BF16 GEMM written in TLX, where LDS buffers, async copies and wait groups are explicit source. The baseline is a v0 that waits for each K tile before its MFMAs, so the headroom is in prefetch depth and warp-pipeline stages. Needs a TLX-capable Triton (fbtriton, or Triton with the `triton-utlx` plugin); the script preflights it. |
+| `tlx-fp8-gemm-forge-loop/` | TLX | FP8 GEMM with one scale per row of A and one per column of B (the `gemm_a8w8` contract), at a prefill projection shape. The v0 is a plain `@triton.jit` kernel. The route is a port of the TLX ops kernel `mm_fp8/gfx950.py`. |
+| `tlx-paged-attention-fp8-prefill-forge-loop/`, `tlx-paged-attention-fp8-decode-forge-loop/` | TLX | FP8-KV paged attention over SGLang's page-major cache, GQA, head dim 64. Decode includes an 8-token verify step. The v0 is PyTorch. The route is a port of the TLX ops kernels `paged_attn/gfx950_prefill.py` and `paged_attn/gfx950_decode.py`. |
+| `tlx-moe-mxfp4-prefill-forge-loop/`, `tlx-moe-mxfp4-decode-forge-loop/` | TLX | MXFP4 A4W4 routed MoE, 32 local experts, top 8, Quark weight layout. The v0 is PyTorch. The route is a port of the TLX ops kernel `moe_mxfp/gfx950.py`. |
 | `flydsl-softmax-forge-loop/` | FlyDSL | The same complete contract plus the stream-routing + capture-validity guard needed to benchmark a self-managed-stream DSL honestly (eager ≈ 1.4–1.7× graph). |
 | `triton_mixtral_dynamic_quant/` | Triton | Dynamic per-tensor FP8 quant from Mixtral-8x7B-Instruct-v0.1, shape `(64, 4096)` BF16 → FP8 E4M3FN. |
 | `aiter-allreduce-forge-loop/` | AITER (HIP + Python) | A **repository** task on a collective: two independent dispatch thresholds scored as two separate metric groups. `NPROC` selects the rank count (default 2) and the default case suite brackets the 1-stage/2-stage crossover for it; `SUITE=tp4_wide` and `SUITE=tp8_k3` pin the configurations with a measured baseline. |

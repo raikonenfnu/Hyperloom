@@ -49,6 +49,11 @@ scales on each.
 3. For an M that is not a multiple of 256, the reference takes the ragged kernel. Measure both kernels at the
    task's M before you keep one.
 
+## Forge examples
+The forge-loop examples `tlx-fp8-gemm-forge-loop` are in `src/kernelforge/examples/`.
+Each one starts from a PyTorch v0 and asks for a port of the reference kernel in this card. Its driver
+makes synthetic inputs and compares the output with an independent reference.
+
 ## Pitfalls
 - The scales apply after accumulation. A port that applies them per K tile gives different bits.
 - The CU count comes from the device. Do not hard-code it for another SKU.
