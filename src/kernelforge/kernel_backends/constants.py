@@ -7,6 +7,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+# The TLX backend: its registry name, its knowledge folder and its scored-path language.
+TLX = "tlx"
+
 # Registry of backend → prompt module.
 KERNEL_BACKEND_PROMPT_MODULES = {
     "assembly": "kernelforge.kernel_backends.assembly.prompts",
@@ -14,7 +17,7 @@ KERNEL_BACKEND_PROMPT_MODULES = {
     "flydsl": "kernelforge.kernel_backends.flydsl.prompts",
     "triton": "kernelforge.kernel_backends.triton.prompts",
     "gluon": "kernelforge.kernel_backends.gluon.prompts",
-    "tlx": "kernelforge.kernel_backends.tlx.prompts",
+    TLX: "kernelforge.kernel_backends.tlx.prompts",
     "aiter": "kernelforge.kernel_backends.aiter.prompts",
     "hip": "kernelforge.kernel_backends.hip.prompts",
     "hipblaslt": "kernelforge.kernel_backends.hipblaslt.prompts",
@@ -23,13 +26,24 @@ KERNEL_BACKEND_PROMPT_MODULES = {
 }
 KERNEL_BACKENDS = list(KERNEL_BACKEND_PROMPT_MODULES)
 
+# The JIT languages a backend's candidate may launch on the path its scored cases take. Any other device kernel
+# (a library or framework op such as FlyDSL, aiter, CK, hipBLASLt or an SGLang op) is allowed only behind a guarded
+# fallback that the scored cases do not take. A backend absent here has no scored-path rule.
+SCORED_PATH_LANGUAGES: dict[str, frozenset[str]] = {
+    "triton": frozenset({"triton", "gluon"}),
+    TLX: frozenset({TLX, "triton"}),
+}
+
+# The import that makes a `@triton.jit` source a TLX source.
+TLX_IMPORT_MARKERS = ("language.extra.tlx", "language.extra import tlx")
+
 # The languages/ subdirectories serving each backend, in reading order.
 _BACKEND_LANGUAGE_DIRS: dict[str, tuple[str, ...]] = {
     "flydsl": ("flydsl", "assembly"),
-    "assembly": ("assembly", "flydsl", "triton", "gluon", "tlx", "hip"),
+    "assembly": ("assembly", "flydsl", "triton", "gluon", TLX, "hip"),
     "triton": ("triton", "gluon"),
     "gluon": ("gluon", "triton"),
-    "tlx": ("tlx", "triton"),
+    TLX: (TLX, "triton"),
 }
 
 

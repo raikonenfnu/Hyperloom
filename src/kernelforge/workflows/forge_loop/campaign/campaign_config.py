@@ -17,7 +17,7 @@ from pathlib import Path
 from kernelforge.utils.git import git
 from hyperloom_common.gpu_card import canon_arch
 from kernelforge.utils.gpu_arch import arch_profile, canonical_gpu_type, detect_arch
-from kernelforge.kernel_backends.constants import KERNEL_BACKENDS
+from kernelforge.kernel_backends.constants import KERNEL_BACKENDS, TLX_IMPORT_MARKERS
 from kernelforge.knowledge.kb_store.identity.source_resolution import (
     KernelSources,
     infer_source_owner_framework,
@@ -348,11 +348,6 @@ def resolve_kernel_backend_override(kernel_backend: str) -> str:
     return name
 
 
-# The TLX module import, checked before the framework checks: a TLX kernel keeps the production kernel (aiter,
-# FlyDSL) as its guarded fallback, so those imports appear in TLX sources too, and only the TLX import says who
-# wrote the kernel under optimization.
-_TLX_MARKERS = ("language.extra.tlx", "language.extra import tlx")
-
 # Source-text markers in precedence order, each naming the backend whose sources carry them.
 _BACKEND_TEXT_MARKERS = (
     # Before Triton, and matching an import or a decorator rather than the word: Gluon IS Triton's low-level
@@ -377,7 +372,9 @@ def infer_kernel_backend(source_paths: list[Path]) -> str:
         suffix = path.suffix.lower()
         if suffix in {".s", ".asm"} and _AMDGPU_ASSEMBLY_RE.search(text):
             return "assembly"
-        if any(marker in text for marker in _TLX_MARKERS):
+        # Before the framework checks: a TLX kernel keeps the production kernel (aiter, FlyDSL) as its guarded
+        # fallback, so those imports appear in TLX sources too, and only the TLX import says who wrote the kernel.
+        if any(marker in text for marker in TLX_IMPORT_MARKERS):
             return "tlx"
         if "hipblaslt" in text or "hipblaslt" in path_text:
             return "hipblaslt"

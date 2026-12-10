@@ -9,11 +9,13 @@ import contextlib
 import os
 import signal
 import time
+from pathlib import Path
 
 from kernelforge.evaluation.benchmark.runner import BenchRun, measure_wallclock
 from kernelforge.evaluation.correctness.canonical import accept_candidate
 from kernelforge.evaluation.correctness.pipeline import run_validation_pipeline
 from kernelforge.evaluation.profiling.registers import check_registers
+from kernelforge.evaluation.scored_path import audit_scored_path
 from kernelforge.evaluation.scoring import KEEP_MEASUREMENT_COUNT, runs_task_suite_acceptance
 from kernelforge.workflows.forge_loop.iteration.iteration_types import (
     IterationResult,
@@ -310,6 +312,22 @@ class AttemptVerdictMixin:
         # The numerical contract, which only assembly declares and only it needs. Every other backend was judged by
         # the driver and measured through it since; re-running that verdict here would answer the same question with
         # the same command, while reading a task configuration whose shape the engine has no business knowing.
+        def rejected(summary: str, outcome: str, output: str) -> IterationResult:
+            return IterationResult(
+                iteration=iteration,
+                duration_sec=time.time() - iter_start,
+                validation_passed=False,
+                validation_summary=f"{report.summary()}\n  {summary}",
+                validation_outcome=outcome,
+                wall_ms=selected_raw_mean_ms,
+                mean_case_speedup=mean_case_speedup,
+                snr_db=snr_db,
+                vgpr=vgpr,
+                error_output=output,
+                kept=False,
+                bench_detail=bench_result,
+            )
+
         canonical_summary = ""
         if improved and runs_task_suite_acceptance(self.ic.kernel_backend):
             canonical = await accept_candidate(
@@ -322,22 +340,21 @@ class AttemptVerdictMixin:
             if canonical.numerical_evidence is not None:
                 bench_result["numerical_validation"] = canonical.numerical_evidence
             if not canonical.passed:
-                return IterationResult(
-                    iteration=iteration,
-                    duration_sec=time.time() - iter_start,
-                    validation_passed=False,
-                    validation_summary=(
-                        f"{report.summary()}\n  Canonical correctness suite: FAILED — {canonical.detail}"
-                    ),
-                    validation_outcome=(canonical.outcome or "canonical_correctness_failure"),
-                    wall_ms=selected_raw_mean_ms,
-                    mean_case_speedup=mean_case_speedup,
-                    snr_db=snr_db,
-                    vgpr=vgpr,
-                    error_output=canonical.output,
-                    kept=False,
-                    bench_detail=bench_result,
+                return rejected(
+                    f"Canonical correctness suite: FAILED — {canonical.detail}",
+                    canonical.outcome or "canonical_correctness_failure",
+                    canonical.output,
                 )
+
+        if improved:
+            violation = await audit_scored_path(
+                self.ic.kernel_backend,
+                driver_script=self.ic.driver_script,
+                sources=[Path(self.ic.kernel_file), *(Path(path) for path in self.ic.source_files)],
+                timeout_sec=self.ic.bench_timeout_sec,
+            )
+            if violation:
+                return rejected(f"Scored-path rule: FAILED — {violation}", "scored_path_violation", violation)
 
         return IterationResult(
             iteration=iteration,

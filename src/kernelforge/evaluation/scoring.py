@@ -11,6 +11,8 @@ from enum import Enum
 import math
 import statistics
 
+from kernelforge.kernel_backends.constants import SCORED_PATH_LANGUAGES
+
 KEEP_MEASUREMENT_COUNT = 3
 
 # The KEEP bar, as the one-sided 95% Student-t critical value for the degrees of freedom the sigma estimate actually
@@ -74,11 +76,21 @@ def runs_task_suite_acceptance(kernel_backend: str) -> bool:
     return kernel_backend == "assembly"
 
 
+# The scored-path rule, for a backend that has one. Read from the same registry the KEEP audit applies.
+_SCORED_PATH_GATE_PROMPT = """\
+The scored cases may launch only {languages} kernels that your source
+defines. Call a library or framework kernel (FlyDSL, aiter, CK, hipBLASLt,
+an SGLang op) only on a guarded fallback that the scored cases do not take.
+Forge does not keep a candidate that breaks this rule."""
+
+
 def canonical_gate_prompt(kernel_backend: str) -> str:
     """The gate description for one backend, as the loop will actually apply it."""
-    if runs_task_suite_acceptance(kernel_backend):
-        return _TASK_SUITE_GATE_PROMPT
-    return _DRIVER_GATE_PROMPT
+    gate = _TASK_SUITE_GATE_PROMPT if runs_task_suite_acceptance(kernel_backend) else _DRIVER_GATE_PROMPT
+    allowed = SCORED_PATH_LANGUAGES.get(kernel_backend)
+    if allowed is None:
+        return gate
+    return gate + "\n\n" + _SCORED_PATH_GATE_PROMPT.format(languages=" and ".join(sorted(allowed)))
 
 
 class CaseAggregate(str, Enum):
