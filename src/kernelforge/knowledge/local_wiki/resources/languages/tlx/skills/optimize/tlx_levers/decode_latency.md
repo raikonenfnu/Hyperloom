@@ -39,7 +39,8 @@ reads its data once.
      latency-bound work, such as full-attention decode splits.
    - Heavy: LDS staging with an overlapped copy, exact tiling and boundary-only masks. Use it when one program has
      independent work to put between the copy and its wait, such as the sliding-window tile.
-   - When cases of one operator differ in class, give each class its own kernel behind one entry.
+   - When cases of one operator differ in class, give each class its own kernel behind one entry
+     (`per_case_dispatch.md`).
 
 ## Read the IR
 - Count the slots and the waits in the TTGIR: `ttg.async_copy_global_to_local`, `ttg.async_commit_group`,

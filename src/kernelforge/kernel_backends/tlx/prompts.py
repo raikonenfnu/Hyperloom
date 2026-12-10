@@ -44,6 +44,9 @@ to a different limit, say so. That verdict is a useful iteration.
    `async_load_wait_group(0)` gives no overlap. For decode and other single-read
    kernels, prefer direct loads with a layout pin (`decode_latency.md`). Check VGPRs
    and waves per SIMD after each change: 272 VGPRs give 1 wave per SIMD.
+   When the scored cases fall into classes (for example full and sliding-window
+   attention), write one kernel strategy per class behind the public entry
+   (`per_case_dispatch.md`).
 7. Check correctness at EVERY step. A wrong wait count or a buffer index that is off
    by one gives plausible numbers, not errors.
 8. READ THE ISA. Count VGPRs, spills, waitcnt stalls and MFMA clusters in the AMDGCN
