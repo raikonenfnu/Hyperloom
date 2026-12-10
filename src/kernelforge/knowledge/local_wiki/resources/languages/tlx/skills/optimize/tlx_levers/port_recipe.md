@@ -39,6 +39,8 @@ tracked kernel file. It must not call an incumbent kernel (aiter, FlyDSL, SGLang
 Call the incumbent only in the guarded fallback, for shapes that the new kernel does not support.
 
 ## Checks that find most port errors
+- Registers and waves per SIMD before and after each change (`decode_latency.md`). A port that drops to 1 wave
+  must win on its own work per wave.
 - Scale byte order and scale layout (natural, preshuffled or packed). A wrong order gives a plausible error,
   not a crash.
 - FP8 dialect: OCP `e4m3fn` on gfx950 and gfx1250. FNUZ formats are gfx942 only.

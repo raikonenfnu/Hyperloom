@@ -47,6 +47,7 @@ Paths are relative to this folder.
 | Task or symptom | Read in this order |
 |---|---|
 | Any operator with a reference kernel (GEMM, MoE, paged attention, router GEMM) | `skills/optimize/tlx_levers/reference_kernels.md` -> `operators/<operator>/tlx.md` -> `skills/optimize/tlx_levers/port_recipe.md` -> `skills/optimize/tlx_levers/forge_integration.md` |
+| Decode, verify, or any kernel that reads its data once | `skills/optimize/tlx_levers/decode_latency.md` |
 | Each correctness check takes tens of seconds | `skills/optimize/tlx_levers/forge_integration.md` (§ Measurement hygiene, compile cost) |
 | First edit inside a forge campaign | `skills/optimize/tlx_levers/forge_integration.md` |
 | Import fails, a name is missing, or the plugin does not load | `skills/optimize/tlx_levers/forge_integration.md` (§ Probe, § Version traps) |
@@ -70,6 +71,7 @@ languages/tlx/
     ├── overview.md                       # when TLX is the correct tool; step order
     ├── reference_kernels.md              # tuned TLX kernels by operator, and the card for each
     ├── port_recipe.md                    # the port steps for every operator; the scored-path rule
+    ├── decode_latency.md                 # when LDS staging loses: direct loads, layout pins, occupancy
     └── forge_integration.md              # probe, change shape, compile cost, version traps
 ```
 

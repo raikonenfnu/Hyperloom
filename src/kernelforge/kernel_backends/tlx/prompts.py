@@ -39,7 +39,11 @@ to a different limit, say so. That verdict is a useful iteration.
    correctness run compiles every config. Sweep configs only after the port is
    correct, and only for the cases where the reference config does not fit.
 6. Make ONE change per measurement. Use this order: tile and launch config, async
-   copy to LDS, buffer count, warp-pipeline stages, scheduling barriers.
+   copy to LDS, buffer count, warp-pipeline stages, scheduling barriers. Stage data
+   through LDS only when the kernel reuses it or the copy overlaps work: one buffer slot with
+   `async_load_wait_group(0)` gives no overlap. For decode and other single-read
+   kernels, prefer direct loads with a layout pin (`decode_latency.md`). Check VGPRs
+   and waves per SIMD after each change: 272 VGPRs give 1 wave per SIMD.
 7. Check correctness at EVERY step. A wrong wait count or a buffer index that is off
    by one gives plausible numbers, not errors.
 8. READ THE ISA. Count VGPRs, spills, waitcnt stalls and MFMA clusters in the AMDGCN

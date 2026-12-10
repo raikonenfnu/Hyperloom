@@ -60,6 +60,9 @@ Each one starts from a PyTorch v0 and asks for a port of the reference kernel in
 makes synthetic inputs and compares the output with an independent reference.
 
 ## Pitfalls
+- Decode is latency-bound. Read `../../skills/optimize/tlx_levers/decode_latency.md` before you stage K or V
+  through LDS. In a measured full-attention decode, single-slot LDS staging at 1 wave per SIMD lost 25 % to direct
+  loads with a layout pin.
 - FP8 on the packed 5-D cache is not covered on gfx950. Use the 4-D caches.
 - The TLX prefill kernel asserts head dim 64. Another head dim needs a different kernel.
 - Back-to-back calls of one sliding-window decode case can stay in the Infinity Cache and read fast. Flush the
