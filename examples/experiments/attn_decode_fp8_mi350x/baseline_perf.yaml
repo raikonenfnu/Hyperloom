@@ -1,0 +1,10 @@
+# Verified SGLang incumbent time per case on MI350X (driver.py --bench-mode, 2026-12-09).
+test_cases:
+  - test_case_id: full_b1
+    execution_time_ms: 0.024153
+  - test_case_id: swa_b1
+    execution_time_ms: 0.009330
+  - test_case_id: full_b2
+    execution_time_ms: 0.025895
+  - test_case_id: swa_b2
+    execution_time_ms: 0.009700
