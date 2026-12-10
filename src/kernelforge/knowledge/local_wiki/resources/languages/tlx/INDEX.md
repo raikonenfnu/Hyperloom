@@ -56,6 +56,8 @@ Paths are relative to this folder.
 | Warp-pipeline stages, scheduling barriers, s_setprio | `API_docs/programming_model.md` (§ Pipelines) -> `API_docs/amd_targets.md` |
 | MXFP4 or MXFP8 weights, scaled MFMA | `API_docs/amd_targets.md` (§ Scaled MFMA and FP4 upcast) |
 | Should I use TLX for this kernel? | `skills/optimize/tlx_levers/overview.md` |
+| A TLX kernel is wrong on some cases, changes between runs, or loses its overlap | `skills/bottleneck/debug-tlx-kernel.md` |
+| Read a TLX kernel's ISA patterns, registers, occupancy, kernel trace | `skills/profile/profile-tlx-kernel.md` |
 | Read the ISA, register pressure, spills | `../triton/skills/optimize/triton_levers/triton_isa_check.md` |
 | gfx1250 or MI450 | `API_docs/amd_targets.md` (§ gfx1250) |
 | Bottleneck classification and roofline | `../../common_methodology/` |
@@ -68,6 +70,8 @@ languages/tlx/
 │   ├── programming_model.md              # tlx module surface on AMD: buffers, async copy, waits, pipelines
 │   └── amd_targets.md                    # gfx950 facts for TLX kernels; gfx1250 differences
 ├── operators/<operator>/tlx.md           # one card per operator: contract, configs, port steps, pitfalls
+├── skills/bottleneck/debug-tlx-kernel.md   # symptom -> cause: wait counts, buffer indices, single slots
+├── skills/profile/profile-tlx-kernel.md    # ISA patterns of TLX constructs, occupancy, rocprofv3
 └── skills/optimize/tlx_levers/
     ├── overview.md                       # when TLX is the correct tool; step order
     ├── reference_kernels.md              # tuned TLX kernels by operator, and the card for each
