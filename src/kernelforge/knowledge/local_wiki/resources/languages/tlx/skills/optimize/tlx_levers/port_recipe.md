@@ -32,6 +32,9 @@ This file gives the steps that are the same for all operators.
    first version.
 5. Run correctness for every case. Then run the benchmark.
 6. Change one knob per measurement after that. Use the knobs in the card's config section.
+7. If two sessions in a row keep nothing, change a design constant of the reference, not only a tuning value: the
+   slot count, the LDS layout (padding or swizzle), the tile split, or the store path. The card's lever table lists
+   them. A port that keeps every design constant of the reference can stall at the reference's ceiling.
 
 ## The scored-path rule
 The scored path is the code that the benchmark times for a supported shape. It must run only kernels in the
