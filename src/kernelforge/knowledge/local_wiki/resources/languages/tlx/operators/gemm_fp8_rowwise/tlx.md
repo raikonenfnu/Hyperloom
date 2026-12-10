@@ -68,9 +68,9 @@ kernel differs in these design constants. Each one is expressible in TLX.
 | Output tile | 256 x 192 as two accumulators, N split 128 + 64. 244 VGPR + 116 AGPR, 160 KiB LDS. | 128 x 384 as three 128 x 128 accumulators. 189 VGPR + 61 AGPR, 132 KiB LDS. | Two accumulators of different N width |
 | Store | Accumulator transposed (`W x X^T`), converted to 8 contiguous BF16 per lane, `buffer_store` | `tl.store` from the MFMA layout | `tl.store` after a layout change to a store-friendly blocked layout |
 | Warp pipeline | 2 stages: copies + the tail MFMA (priority 1), the wide MFMA (priority 0) | 6 stages per K pair | `tlx.warp_pipeline_stage` with the same split |
-| Program order | Groups of 4 M tiles interleaved across the 8 XCDs | Row-major tiles | Remap `tl.program_id(0)` before the tile math |
+| Program order | Groups of 4 M tiles interleaved across the 8 XCDs | Row-major tiles | Remap `tl.program_id(0)` before the tile math. Measured on the TLX port alone: no gain (0.2674 vs 0.2660 ms). Try it last. |
 
-The per-lever share of the 6 % gap is not measured. Change one lever per measurement and keep the others fixed.
+Measured share so far: the program order alone gives no gain on the TLX port. The other levers are not measured one by one. Change one lever per measurement and keep the others fixed.
 
 ## Pitfalls
 - The scales apply after accumulation. A port that applies them per K tile gives different bits.
