@@ -85,6 +85,8 @@ pick a lever → apply → re-benchmark A/B.** Paths are relative to this folder
 | "Is this constant editable? its default comes from `os.environ`" | `optimization/lever_edit_surface.md` (yes — it is a module constant in an editable file) |
 | "Accuracy regressed / fp8 mismatch / softmax overflow / norm drift" | `optimization/lever_numerics.md` |
 | "Did my change actually help? benchmark hygiene / A/B / noise band" | `profiling/measure_protocol.md` |
+| "A perf regression appeared — find the culprit commit" | `profiling/measure_bisect_regression.md` |
+| "Which instruction or source line stalls? (ATT trace) / why is it memory-bound? (L2, HBM)" | `profiling/hotspot_analyzer.py`, `profiling/pmc_l2_analyzer.py` (usage in the language profile skill) |
 
 ## Folder structure & file roles
 ```
@@ -95,6 +97,9 @@ common_methodology/
 │   ├── measure_roofline.md           # build & read an empirical roofline, per-dtype roofs
 │   ├── measure_triage.md             # decision flow: compute / BW / occupancy / latency + counter signatures
 │   ├── measure_rocpc_workflow.md     # HOW to run rocprof-compute here: the rocpc_profile.py script, the dependency-gate problem + fix, reading the tables
+│   ├── measure_bisect_regression.md  # find the commit that made a kernel slower: git bisect over a benchmark metric
+│   ├── hotspot_analyzer.py           # reads a rocprofv3 ATT dispatch dir (code.json): stall hotspots by instruction and source line, occupancy
+│   ├── pmc_l2_analyzer.py            # reads rocprofv3 *_counter_collection.csv: L2 hit rate, 32-byte read fraction, HBM over-fetch
 │   └── rocpc_profile.py              # the profiling SCRIPT the agent runs — stdlib-only; auto-detects a python with rocprof-compute's deps and SKIPS cleanly (exit 3) if none; prints Top-Stats + Speed-of-Light (+ roofline); isolate a kernel with --kernel <index>
 └── optimization/                     ← TREATMENT: cross-operator performance levers
     ├── LEVERS.md                     # section index: the top-down lever hierarchy + per-file table (load for this folder)

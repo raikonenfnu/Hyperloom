@@ -76,7 +76,7 @@ Substitute `<op>` with the operator (catalog below). Paths are relative to this 
 | "Wrong output / NaN / won't compile / fix didn't take" | `skills/bottleneck/debug-flydsl-kernel.md` (clear cache first) → `API_docs/conventions.md` |
 | "Profile / capture a kernel trace / find the hotspot" | `skills/profile/capture-kernel-trace.md` → `skills/profile/kernel-trace-analysis/SKILL.md` |
 | "Benchmark / write tests / test tiering" | `skills/profile/testing_benchmarking_guide.md` → `skills/profile/tests_tiering_README.md` |
-| "A perf regression appeared — find the culprit commit" | `skills/optimize/bisect-perf-regression.md` |
+| "A perf regression appeared — find the culprit commit" | `local_knowledge/common_methodology/profiling/measure_bisect_regression.md` |
 | "Which pre-built kernels exist + their dtype/config?" | `API_docs/prebuilt_kernels_guide.md` → `skills/optimize/flydsl_levers/flydsl_kernel_library.md` |
 | "Tune / numerics / fusion for operator X" | not covered in this repo — read the source (`framework/aiter/overall/operator_catalog.md` gives the entry point) |
 
@@ -103,11 +103,10 @@ languages/flydsl/
 │   │   │   └── flydsl_gemm_authoring.md  # Path B: GEMM levers (tiling / LDS / MFMA loop / epilogue)
 │   │   ├── gemm-optimization.md          # GEMM optimization walkthrough
 │   │   ├── lds-optimization.md           # LDS sizing / bank-conflict / buffering
-│   │   ├── prefetch-data-load.md         # prefetch & load-overlap / pipelining
-│   │   └── bisect-perf-regression.md     # locate the commit that regressed perf
+│   │   └── prefetch-data-load.md         # prefetch & load-overlap / pipelining
 │   ├── profile/
 │   │   ├── capture-kernel-trace.md       # capture a kernel trace
-│   │   ├── kernel-trace-analysis/SKILL.md# analyze the trace (+ scripts/ hotspot_analyzer.py, pmc_l2_analyzer.py)
+│   │   ├── kernel-trace-analysis/SKILL.md# analyze the trace (scripts: common_methodology/profiling/)
 │   │   ├── testing_benchmarking_guide.md # test infra, benchmark harness, perf measurement
 │   │   └── tests_tiering_README.md       # test tiering (unit / lit / GPU kernel tiers)
 │   └── bottleneck/debug-flydsl-kernel.md # symptom-indexed: NaN / zeros / mostly-wrong / slightly-off / no-compile / hang

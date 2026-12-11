@@ -37,3 +37,11 @@ def test_the_cards_both_roles_read_leave_the_script_location_to_each_role() -> N
     for name in PROFILING_METHODOLOGY_FILES:
         assert "outside the workspace" not in (profiling / name).read_text(encoding="utf-8"), name
     assert "write an adapter in staging/tools" in " ".join(PROFILED_SYSTEM_PROMPT.split())
+
+
+def test_the_rocprofv3_counter_query_puts_the_device_before_the_subcommand() -> None:
+    """rocprofv3-avail takes -d as a global option: `rocprofv3-avail info -d 0` fails with an argument error."""
+    prose = _implementer_section(Profiler.ROCPROFV3)
+
+    assert "rocprofv3-avail -d 0 info" in prose
+    assert "info -d" not in prose

@@ -256,7 +256,8 @@ rocprofv3 --list-avail 2>/dev/null | grep -iE "TCC_HIT|TCC_MISS|TCC_EA0_RDREQ|TC
 ```
 
 Output lands in `<output_directory>/pass_1/<output_file>_counter_collection.csv`.
-Analyze with `kernel-trace-analysis/scripts/pmc_l2_analyzer.py` (see that skill).
+Analyze with `local_knowledge/common_methodology/profiling/pmc_l2_analyzer.py` (see
+`kernel-trace-analysis/SKILL.md`).
 
 Quick interpretation:
 - **L2 hit rate** = `TCC_HIT/(TCC_HIT+TCC_MISS)`. For independent per-sequence

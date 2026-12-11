@@ -28,10 +28,13 @@ an optimization plan.
 
 ## Analyzer Scripts
 
-- `scripts/hotspot_analyzer.py` — reads a `ui_output_agent_*_dispatch_*` ATT
+The scripts are language-neutral. They are in `local_knowledge/common_methodology/profiling/`. In the
+commands below, `<KB>` is the knowledge root.
+
+- `hotspot_analyzer.py` — reads a `ui_output_agent_*_dispatch_*` ATT
   directory; reports top-K stall hotspots, stall-type breakdown, and occupancy
   (combined-VGPR-pool model, reads accum/LDS/SGPR from `out_kernel_trace.csv`).
-- `scripts/pmc_l2_analyzer.py` — reads rocprofv3 PMC counter CSV(s); reports
+- `pmc_l2_analyzer.py` — reads rocprofv3 PMC counter CSV(s); reports
   L2 hit rate, HBM 32B-partial fraction, and over-fetch ratio. Use when a
   kernel is memory-bound and you need to know *why* (ATT has no cache counters).
   See "L2 / HBM efficiency analysis" under Step 5.
@@ -45,8 +48,8 @@ an optimization plan.
 If the user provides `--dir <path>` or already has a `ui_output_agent_*_dispatch_*` directory:
 
 ```bash
-python scripts/hotspot_analyzer.py <dispatch_dir> --topk 15 --mode both
-python scripts/hotspot_analyzer.py <dispatch_dir> --topk 5 --mode src --detail --context 4
+python <KB>/common_methodology/profiling/hotspot_analyzer.py <dispatch_dir> --topk 15 --mode both
+python <KB>/common_methodology/profiling/hotspot_analyzer.py <dispatch_dir> --topk 5 --mode src --detail --context 4
 ```
 
 Skip to **Step 4: Interpret Results**.
@@ -145,13 +148,13 @@ Run the bundled script:
 
 ```bash
 # Full report
-python scripts/hotspot_analyzer.py <dispatch_dir> --topk 15 --mode both
+python <KB>/common_methodology/profiling/hotspot_analyzer.py <dispatch_dir> --topk 15 --mode both
 
 # Source-level with code context (best for optimization)
-python scripts/hotspot_analyzer.py <dispatch_dir> --topk 5 --mode src --detail --context 4
+python <KB>/common_methodology/profiling/hotspot_analyzer.py <dispatch_dir> --topk 5 --mode src --detail --context 4
 
 # ASM-only for instruction-level detail
-python scripts/hotspot_analyzer.py <dispatch_dir> --mode asm --topk 20
+python <KB>/common_methodology/profiling/hotspot_analyzer.py <dispatch_dir> --mode asm --topk 20
 ```
 
 ---
@@ -326,10 +329,10 @@ When the ATT hotspots are dominated by `VMEM-load` at high stall rate (e.g.
 40-50% of stall, ~94% per-load), the kernel is memory-bound and the next
 question is **why** — and ATT cannot answer it (it has no cache counters).
 Capture PMC counters (see capture-kernel-trace "PMC Mode") and analyze with
-`scripts/pmc_l2_analyzer.py`:
+`pmc_l2_analyzer.py`:
 
 ```bash
-python scripts/pmc_l2_analyzer.py \
+python <KB>/common_methodology/profiling/pmc_l2_analyzer.py \
     /tmp/pmc_out/pass_1/pmc_l2_counter_collection.csv \
     /tmp/pmc_ea_out/pass_1/pmc_ea_counter_collection.csv \
     --kernel <kernel> --ideal-gb <bytes_per_dispatch_GB> --ea-channels 2

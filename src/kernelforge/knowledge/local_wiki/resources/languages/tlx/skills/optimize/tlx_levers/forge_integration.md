@@ -66,7 +66,8 @@ Then compile and run one small TLX kernel on the GPU. An import can pass while t
 
 ## 4. Version traps
 - A reference kernel at a newer fbtriton revision can use a name that an older uTLX build does not
-  export. Examples: `warp_pipeline_stage(scope="intra_wave")`, `amd_scheduled_mfma`. Probe each name.
+  export. Examples: `warp_pipeline_stage(scope="intra_wave")`, `amd_scheduled_mfma`, `amd_sched_group_barrier`,
+  `amd_scaled_upcast_fp4` and `amd_concat` are not in the run-image uTLX. Probe each name.
 - A uTLX wheel must match the Triton build it loads into. A mismatch can stop the process with no error
   message. If a kernel run prints nothing and exits, test the plugin with a minimal kernel.
 - Clear the Triton cache (`rm -rf ~/.triton/cache`) after you change the TLX build.

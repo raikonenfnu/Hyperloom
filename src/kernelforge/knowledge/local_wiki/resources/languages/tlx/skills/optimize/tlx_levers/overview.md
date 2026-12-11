@@ -29,7 +29,7 @@ Make one change per step. Measure after each step.
 3. Async copies to LDS (`async_load` or `buffer_load_to_local`) with 2 or 3 buffers.
 4. Warp-pipeline stages ("mfma" priority 0, "mem" priority 1).
 5. Wait-group depth and copy issue distance.
-6. Scheduling barriers (`amd_sched_barrier`, `amd_sched_group_barrier`).
+6. Stage priorities. On this build `amd_sched_barrier` and `amd_iglp_opt` emit nothing, and `amd_sched_group_barrier` does not exist.
 7. Shape special cases: split-K for underfilled grids, decode engines for few tokens, XCD remap.
 
 ## Shape regimes

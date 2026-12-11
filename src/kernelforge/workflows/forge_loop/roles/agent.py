@@ -178,7 +178,7 @@ rocprof-compute does not support this GPU, so there is no Speed-of-Light report;
 Start with a kernel trace, which times every kernel that command launches:
     rocprofv3 --kernel-trace --stats -d <scratch dir> -- <command ...>
 Before naming a counter, list what this device and ROCm release expose (CDNA counter names often do not exist here):
-    rocprofv3-avail info -d 0
+    rocprofv3-avail -d 0 info
 then collect only the ones you need:
     rocprofv3 --pmc <COUNTER> [<COUNTER> ...] -d <scratch dir> -- <command ...>
 Keep the output outside the workspace. Classify the bottleneck yourself with measure_triage.md and

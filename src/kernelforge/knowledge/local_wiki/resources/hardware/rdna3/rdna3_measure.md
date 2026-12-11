@@ -20,7 +20,7 @@ updated: 2026-11-16
 rocprofv3 collects counters and traces on gfx1100 (rocprofiler-SDK docs show `rocprofv3-avail` output for it).
 
 ```bash
-rocprofv3-avail info -d 0                         # the counters THIS device and ROCm version expose
+rocprofv3-avail -d 0 info                         # the counters THIS device and ROCm version expose
 rocprofv3 --kernel-trace --stats -d out -- python driver.py --bench
 rocprofv3 --pmc SQ_WAVES GRBM_GUI_ACTIVE -d out -- <command ...>
 ```
