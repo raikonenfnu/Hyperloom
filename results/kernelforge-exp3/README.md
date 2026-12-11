@@ -10,6 +10,7 @@ Related issues:
 - [#4](https://github.com/raikonenfnu/Hyperloom/issues/4) (attention decode analysis)
 - [#5](https://github.com/raikonenfnu/Hyperloom/issues/5) (experiment 2)
 - [#6](https://github.com/raikonenfnu/Hyperloom/issues/6) (results so far and next steps)
+- [#7](https://github.com/raikonenfnu/Hyperloom/issues/7) (experiment 3, this report)
 
 **Result:** TLX is ahead on all five problems, but the margins are small. They are: attention decode +5.3 %, attention prefill +3.5 %, GEMM +2.1 %, MoE prefill +2.0 % and MoE decode +0.1 %. MoE decode is a tie. On GEMM the min to max ranges of the two arms overlap, so that margin is within noise. Every winner passes the language audit. Experiment 2 ran on MI350X, so do not mix its numbers with this table.
 
