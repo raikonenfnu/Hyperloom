@@ -397,6 +397,18 @@ class CodexBackend:
         env.pop("GIT_WORK_TREE", None)
         return env
 
+    def _uses_codex_login(self) -> bool:
+        """Whether no gateway is configured and the runtime home holds a Codex login the app-server can use."""
+        home = str(self.runtime.options.get("home", "")).strip()
+        return (
+            not os.environ.get("OPENAI_BASE_URL", "").strip()
+            and bool(home)
+            and (Path(home).expanduser() / "auth.json").is_file()
+        )
+
+    def _provider(self) -> CodexProviderConfig:
+        return CodexProviderConfig(overrides=()) if self._uses_codex_login() else _provider_config()
+
     def _require_executable_runtime(self) -> None:
         if not Path(self.codex_bin).is_file() or not os.access(self.codex_bin, os.X_OK):
             raise CodexUnavailableError(f"Codex SDK runtime is not executable: {self.codex_bin}")
@@ -438,7 +450,7 @@ class CodexBackend:
                 self.codex_bin = ""
         if self.codex_bin:
             self._require_executable_runtime()
-        _provider_config()
+        self._provider()
         if self.codex_bin and not self._codex_bin_from_env:
             self._require_codex_version()
         client = None
@@ -552,7 +564,7 @@ class CodexBackend:
 
     def _config_overrides(self, spec: AgentRunSpec | None) -> tuple[str, ...]:
         """Collect process-wide SDK app-server configuration overrides."""
-        overrides = ["features.memories=false", *_provider_config().overrides]
+        overrides = ["features.memories=false", *self._provider().overrides]
         if spec is not None:
             overrides.extend(self._agent_role_overrides(spec))
             overrides.extend(self._mcp_server_overrides(spec))
@@ -570,7 +582,7 @@ class CodexBackend:
             codex_bin=self.codex_bin or None,
             config_overrides=self._config_overrides(spec),
             cwd=spec.cwd if spec is not None else None,
-            env={**child_env, **dict(_provider_config().env_additions), **(spec.env if spec is not None else {})},
+            env={**child_env, **dict(self._provider().env_additions), **(spec.env if spec is not None else {})},
             client_name="kernel_forge",
             client_title="KernelForge",
         )
@@ -595,7 +607,7 @@ class CodexBackend:
             "cwd": spec.cwd,
             "developer_instructions": _codex_instructions(spec),
             "model": resolve_codex_model(spec.model),
-            "model_provider": "forge",
+            "model_provider": None if self._uses_codex_login() else "forge",
             "sandbox": self._sdk_sandbox(sdk, spec),
         }
 

@@ -2462,3 +2462,23 @@ def test_an_explicit_pin_to_another_providers_cli_still_fails(tmp_path, monkeypa
 
     with pytest.raises(CodexUnavailableError, match="does not appear to be Codex"):
         backend.preflight()
+
+
+def test_a_codex_login_in_the_runtime_home_replaces_a_missing_gateway(tmp_path, monkeypatch):
+    monkeypatch.delenv("OPENAI_BASE_URL")
+    monkeypatch.delenv("FORGE_AGENT_CLI", raising=False)
+    home = tmp_path / "codex-home"
+    home.mkdir()
+    backend = CodexBackend(
+        runtime=AgentRuntimeConfig(provider="codex", model=DEFAULT_CODEX_MODEL, options={"home": str(home)})
+    )
+    spec = _read_only_spec(tmp_path)
+
+    with pytest.raises(CodexUnavailableError, match="OPENAI_BASE_URL is not set"):
+        backend.preflight()
+
+    (home / "auth.json").write_text('{"auth_mode": "chatgpt", "tokens": {}}')
+    backend.preflight()
+
+    assert backend._config_overrides(spec) == ("features.memories=false",)
+    assert backend._thread_start_options(_FakeCodexSdk, spec)["model_provider"] is None
