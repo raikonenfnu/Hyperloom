@@ -1,7 +1,7 @@
-# gemm_heaviest, Triton + Gluon arm
+# gemm_heaviest, Triton+Gluon arm
 
 - Problem: FP8 row-wise GEMM 2032 x 18432 x 8192 (the QKV + gate projection).
-- Arm: KernelForge `--kernel-backend triton`. Allowed languages on the scored path: triton, gluon. This arm ran second on the problem's GPU.
+- Arm: KernelForge `--kernel-backend triton`. Allowed languages on the scored path: Triton and Gluon (not TLX). This arm ran second on the problem's GPU.
 - Agent: Codex `gpt-6.2-sol`, reasoning effort high, 3.5 h budget, `--gpu-type mi355x`.
 - Kernel: [`kernel.py`](kernel.py) is the arm's best commit, verbatim. It is agent output: it is not formatted to the repository style.
 
@@ -19,8 +19,8 @@ Best 1.423x in the search, at 181 min. Best at 60 min: 1.227x. Best at 120 min: 
 
 ## Language audit
 
-Pass: no violations under the allowed languages (triton, gluon).
+Pass: no violations under the allowed languages (Triton and Gluon).
 
-- Kernels on the scored path: `_fp8_gemm` (triton), `_reuse_gemm` (gluon).
+- Languages on the scored path: **Gluon**. Gluon: `_reuse_gemm`, for 16-byte-aligned inputs (the scored case). The Triton `_fp8_gemm` runs only for unaligned inputs.
 - Inline assembly: no.
 - Incumbent calls: `gemm_a8w8_CK` only on the guarded fallback branch.

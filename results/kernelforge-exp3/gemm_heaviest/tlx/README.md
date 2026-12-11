@@ -1,7 +1,7 @@
 # gemm_heaviest, TLX arm
 
 - Problem: FP8 row-wise GEMM 2032 x 18432 x 8192 (the QKV + gate projection).
-- Arm: KernelForge `--kernel-backend tlx`. Allowed languages on the scored path: tlx, triton. This arm ran first on the problem's GPU.
+- Arm: KernelForge `--kernel-backend tlx`. Allowed languages on the scored path: TLX and Triton. This arm ran first on the problem's GPU.
 - Agent: Codex `gpt-6.2-sol`, reasoning effort high, 3.5 h budget, `--gpu-type mi355x`.
 - Kernel: [`kernel.py`](kernel.py) is the arm's best commit, verbatim. It is agent output: it is not formatted to the repository style.
 
@@ -19,8 +19,8 @@ Best 1.536x in the search, at 68 min. Best at 60 min: 1.423x. Best at 120 min: 1
 
 ## Language audit
 
-Pass: no violations under the allowed languages (tlx, triton).
+Pass: no violations under the allowed languages (TLX and Triton).
 
-- Kernels on the scored path: `_qkv_projection` (tlx+triton).
+- Languages on the scored path: **TLX**. TLX: `_qkv_projection` (100 % of kernel time).
 - Inline assembly: no.
 - Incumbent calls: `gemm_a8w8_CK` only on the guarded fallback branch.

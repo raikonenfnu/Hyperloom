@@ -1,7 +1,7 @@
-# moe_prefill, Triton + Gluon arm
+# moe_prefill, Triton+Gluon arm
 
 - Problem: MXFP4 MoE of the 32 local experts for one 32512-token prefill chunk at p90, p50 and p10 routing.
-- Arm: KernelForge `--kernel-backend triton`. Allowed languages on the scored path: triton, gluon. This arm ran second on the problem's GPU.
+- Arm: KernelForge `--kernel-backend triton`. Allowed languages on the scored path: Triton and Gluon (not TLX). This arm ran second on the problem's GPU.
 - Agent: Codex `gpt-6.2-sol`, reasoning effort high, 3.5 h budget, `--gpu-type mi355x`.
 - Kernel: [`kernel.py`](kernel.py) is the arm's best commit, verbatim. It is agent output: it is not formatted to the repository style.
 
@@ -21,8 +21,8 @@ Best 1.322x in the search, at 201 min. Best at 60 min: 1.104x. Best at 120 min: 
 
 ## Language audit
 
-Pass: no violations under the allowed languages (triton, gluon).
+Pass: no violations under the allowed languages (Triton and Gluon).
 
-- Kernels on the scored path: `_finalize` (triton), `_gather_a` (gluon), `_moe_gemm` (gluon), `_route_histogram` (gluon), `_route_prefix` (triton), `_route_scatter` (gluon), `_route_tiles` (triton).
+- Languages on the scored path: **Gluon + Triton**. Gluon: `_moe_gemm` (both expert GEMMs), `_gather_a`, `_route_histogram`, `_route_scatter`. Triton: `_route_prefix`, `_route_tiles`, `_finalize`.
 - Inline assembly: yes, through the language's own `inline_asm_elementwise` op. The rule allows it.
 - Incumbent calls: `mxfp4_moe.run_a4w4` only on the guarded fallback branch.

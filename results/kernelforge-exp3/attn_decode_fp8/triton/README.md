@@ -1,7 +1,7 @@
-# attn_decode_fp8, Triton + Gluon arm
+# attn_decode_fp8, Triton+Gluon arm
 
 - Problem: Target-verify attention on the FP8 paged KV cache: full layer and sliding window, batch 1 and 2.
-- Arm: KernelForge `--kernel-backend triton`. Allowed languages on the scored path: triton, gluon. This arm ran second on the problem's GPU.
+- Arm: KernelForge `--kernel-backend triton`. Allowed languages on the scored path: Triton and Gluon (not TLX). This arm ran second on the problem's GPU.
 - Agent: Codex `gpt-6.2-sol`, reasoning effort high, 3.5 h budget, `--gpu-type mi355x`.
 - Kernel: [`kernel.py`](kernel.py) is the arm's best commit, verbatim. It is agent output: it is not formatted to the repository style.
 
@@ -22,8 +22,8 @@ Best 1.667x in the search, at 192 min. Best at 60 min: 1.456x. Best at 120 min: 
 
 ## Language audit
 
-Pass: no violations under the allowed languages (triton, gluon).
+Pass: no violations under the allowed languages (Triton and Gluon).
 
-- Kernels on the scored path: `_full_staged_partials` (gluon), `_verify_merge` (triton), `_verify_partials` (triton).
+- Languages on the scored path: **Gluon + Triton**. Full-layer cases: Gluon `_full_staged_partials`, then Triton `_verify_merge`. Window cases: Triton only (`_verify_partials`, `_verify_merge`).
 - Inline assembly: no.
 - Incumbent calls: `gqa_verify_flydsl`, `swa_verify_splitkv`, `verify_reduce_norm_gate` only on the guarded fallback branch.

@@ -1,7 +1,7 @@
 # attn_prefill_fp8, TLX arm
 
 - Problem: FP8 paged extend (prefill) attention: full layer and sliding window.
-- Arm: KernelForge `--kernel-backend tlx`. Allowed languages on the scored path: tlx, triton. This arm ran second on the problem's GPU.
+- Arm: KernelForge `--kernel-backend tlx`. Allowed languages on the scored path: TLX and Triton. This arm ran second on the problem's GPU.
 - Agent: Codex `gpt-6.2-sol`, reasoning effort high, 3.5 h budget, `--gpu-type mi355x`.
 - Kernel: [`kernel.py`](kernel.py) is the arm's best commit, verbatim. It is agent output: it is not formatted to the repository style.
 
@@ -20,8 +20,8 @@ Best 1.248x in the search, at 172 min. Best at 60 min: 1.154x. Best at 120 min: 
 
 ## Language audit
 
-Pass: no violations under the allowed languages (tlx, triton).
+Pass: no violations under the allowed languages (TLX and Triton).
 
-- Kernels on the scored path: `_extend_packed` (tlx), `_pack_kv` (tlx+triton).
+- Languages on the scored path: **TLX**. TLX: `_extend_packed` and `_pack_kv`.
 - Inline assembly: no.
 - Incumbent calls: none.

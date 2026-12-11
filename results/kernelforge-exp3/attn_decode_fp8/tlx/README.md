@@ -1,7 +1,7 @@
 # attn_decode_fp8, TLX arm
 
 - Problem: Target-verify attention on the FP8 paged KV cache: full layer and sliding window, batch 1 and 2.
-- Arm: KernelForge `--kernel-backend tlx`. Allowed languages on the scored path: tlx, triton. This arm ran first on the problem's GPU.
+- Arm: KernelForge `--kernel-backend tlx`. Allowed languages on the scored path: TLX and Triton. This arm ran first on the problem's GPU.
 - Agent: Codex `gpt-6.2-sol`, reasoning effort high, 3.5 h budget, `--gpu-type mi355x`.
 - Kernel: [`kernel.py`](kernel.py) is the arm's best commit, verbatim. It is agent output: it is not formatted to the repository style.
 
@@ -22,8 +22,8 @@ Best 1.745x in the search, at 124 min. Best at 60 min: 1.626x. Best at 120 min: 
 
 ## Language audit
 
-Pass: no violations under the allowed languages (tlx, triton).
+Pass: no violations under the allowed languages (TLX and Triton).
 
-- Kernels on the scored path: `_merge_verify` (triton), `_verify_partials` (tlx+triton).
+- Languages on the scored path: **TLX + Triton**. TLX: `_verify_partials`. Triton: `_merge_verify`.
 - Inline assembly: no.
 - Incumbent calls: `gqa_verify_flydsl`, `swa_verify_splitkv`, `verify_reduce_norm_gate` only on the guarded fallback branch.

@@ -1,7 +1,7 @@
 # moe_decode, TLX arm
 
 - Problem: Routed MXFP4 (A4W4) expert projections of the 32 local experts for 8 and 16 tokens.
-- Arm: KernelForge `--kernel-backend tlx`. Allowed languages on the scored path: tlx, triton. This arm ran second on the problem's GPU.
+- Arm: KernelForge `--kernel-backend tlx`. Allowed languages on the scored path: TLX and Triton. This arm ran second on the problem's GPU.
 - Agent: Codex `gpt-6.2-sol`, reasoning effort high, 3.5 h budget, `--gpu-type mi355x`.
 - Kernel: [`kernel.py`](kernel.py) is the arm's best commit, verbatim. It is agent output: it is not formatted to the repository style.
 
@@ -20,8 +20,8 @@ Best 1.112x in the search, at 198 min. Best at 60 min: 1.050x. Best at 120 min: 
 
 ## Language audit
 
-Pass: no violations under the allowed languages (tlx, triton).
+Pass: no violations under the allowed languages (TLX and Triton).
 
-- Kernels on the scored path: `_project` (tlx+triton).
+- Languages on the scored path: **TLX**. TLX: `_project` (two launches).
 - Inline assembly: yes, through the language's own `inline_asm_elementwise` op. The rule allows it.
 - Incumbent calls: `compact_a4_experts` only on the guarded fallback branch.
